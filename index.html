@@ -29,8 +29,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,Arial,sa
 .key{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 16px}
 .kcol{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px}
 .kcol ul{margin:8px 0 0;padding-left:18px}.kcol li{margin:3px 0}
-.k{transition:opacity .2s,box-shadow .2s}
-body[data-m] .k{opacity:.22}
+.k{transition:box-shadow .2s}
+body[data-m] .k{opacity:1}
 body[data-m=ex] .k[data-k=ex],body[data-m=pr] .k[data-k=pr],body[data-m=si] .k[data-k=si]{opacity:1;box-shadow:0 0 0 3px var(--hl)}
 body[data-m=ex]{--hl:#1F8A4C}body[data-m=pr]{--hl:#2457D6}body[data-m=si]{--hl:#6B6F80}
 body[data-m] .k .k{opacity:1}
