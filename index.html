@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en" class="js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deal Room Referral Prototype | Vihara PM take-home (concept)</title>
+<meta name="description" content="Concept prototype for a Vihara PM take-home assignment (Part D) by Akshaya Nakhate. Not a live Vihara product.">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:title" content="Deal Room Referral: concept prototype">
+<meta property="og:description" content="Part D of a PM take-home assignment by Akshaya Nakhate. Not affiliated with or endorsed by Vihara.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232D2A6E'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='700' font-size='18' fill='white' text-anchor='middle'%3Ev%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm product demo for founders; plain words, honest labels
+   IDEA: a click-through product walkthrough, like a design review board
+   PICTURE: each screen shown inside its real frame (listing page, inbox, phone, landing page)
+   COLOUR and TYPE: white and deep indigo, one blue action colour; Inter
+   LAYOUT: stepper on top, one screen at a time, notes rail beside it */
+:root{color-scheme:light;--ind:#2D2A6E;--blue:#2457D6;--ink:#17172A;--mut:#5d6072;--line:#E1E3EC;--bg:#F5F6FA;--card:#fff;
+--ex:#1F8A4C;--exb:#E3F4EA;--pr:#2457D6;--prb:#E3EBFD;--si:#6B6F80;--sib:#ECEDF2}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,Arial,sans-serif;overflow-x:clip}
+.banner{background:var(--ind);color:#fff;padding:10px max(4vw,16px);font-size:14px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.banner b{color:#FFE58A}
+.legend{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.lg{border:0;cursor:pointer;min-height:32px;padding:4px 12px;font-family:Inter,Arial}
+.lg[aria-pressed=true]{outline:2px solid #FFE58A;outline-offset:1px}
+.key{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 16px}
+.kcol{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px}
+.kcol ul{margin:8px 0 0;padding-left:18px}.kcol li{margin:3px 0}
+.k{transition:opacity .2s,box-shadow .2s}
+body[data-m] .k{opacity:.22}
+body[data-m=ex] .k[data-k=ex],body[data-m=pr] .k[data-k=pr],body[data-m=si] .k[data-k=si]{opacity:1;box-shadow:0 0 0 3px var(--hl)}
+body[data-m=ex]{--hl:#1F8A4C}body[data-m=pr]{--hl:#2457D6}body[data-m=si]{--hl:#6B6F80}
+body[data-m] .k .k{opacity:1}
+@media(max-width:900px){.key{grid-template-columns:minmax(0,1fr)}}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:20px;white-space:nowrap}
+.t-ex{background:var(--exb);color:var(--ex)}.t-pr{background:var(--prb);color:var(--pr)}.t-si{background:var(--sib);color:var(--si)}
+.wrap{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px) 40px}
+h1{font-size:clamp(26px,3.2vw,38px);line-height:1.1;margin:4px 0 6px;color:var(--ind);text-wrap:balance}
+.lede{color:var(--mut);max-width:72ch;margin:0 0 16px}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.step{flex:1 1 180px;min-height:44px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 12px;text-align:left;font:600 14px Inter,Arial;color:var(--mut);cursor:pointer}
+.step span{display:block;font-size:12px;font-weight:500}
+.step[aria-current=true]{border-color:var(--ind);color:var(--ind);box-shadow:inset 0 -3px 0 var(--ind)}
+.step:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+.notes{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;font-size:14px;position:sticky;top:12px}
+.notes h3{margin:0 0 8px;font-size:15px;color:var(--ind)}
+.notes ul{margin:0;padding-left:18px}.notes li{margin:5px 0}
+.screen{display:none}.screen.on{display:block}
+.frame{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(30,30,80,.06)}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mut)}
+.dots{display:flex;gap:5px}.dots i{width:10px;height:10px;border-radius:50%;background:#D8DAE3;display:block}
+.url{flex:1;background:var(--bg);border-radius:8px;padding:4px 10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pad{padding:20px}
+.wm{font-weight:800;font-size:20px;color:var(--ind);letter-spacing:.2px}
+.wm small{font-weight:600;font-size:12px;color:var(--mut);margin-left:6px}
+.row{display:flex;gap:16px;flex-wrap:wrap}
+.house{background:linear-gradient(180deg,#DCE6FB,#F4F7FE);border-radius:12px;display:flex;align-items:flex-end;justify-content:center;min-height:180px;flex:1 1 260px}
+.facts{flex:1 1 260px}
+.facts h2{margin:0 0 4px;font-size:22px}
+.meta{color:var(--mut);font-size:14px;margin-bottom:10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:3px 10px;font-size:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--blue);color:#fff;font:700 15px Inter,Arial;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--ind);border:1px solid var(--line)}
+.block{border:1px dashed transparent;border-radius:12px;padding:12px;margin-top:12px;position:relative}
+.block.pr{border-color:#B9CBF5;background:#F7F9FF}
+.block.ex{border-color:#BFE3CC;background:#F6FBF8}
+.block>.tag{position:absolute;top:-10px;right:10px}
+.sheet{display:none;margin-top:12px;border:1px solid #B9CBF5;border-radius:12px;padding:14px;background:#fff}
+.sheet.on{display:block}
+label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
+input[type=text],input[type=email],input[type=tel],textarea{width:100%;font:16px Inter,Arial;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+textarea{min-height:84px;resize:vertical}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:#fff;font:600 14px Inter,Arial;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ind);color:#fff;border-color:var(--ind)}
+.fine{font-size:13px;color:var(--mut)}
+.mail{max-width:640px;margin:0 auto}
+.mailhead{border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:14px;font-size:14px}
+.mailhead div{margin:2px 0}
+.mail p{margin:0 0 12px}
+.quote{border-left:3px solid var(--blue);background:#F7F9FF;padding:8px 12px;border-radius:0 8px 8px 0;font-style:italic}
+.dealmini{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;gap:12px;align-items:center;margin:12px 0}
+.dealmini svg{flex:none}
+.phone{width:min(340px,100%);margin:0 auto;background:#111;border-radius:36px;padding:12px}
+.phin{background:#F2F2F7;border-radius:26px;min-height:520px;display:flex;flex-direction:column;overflow:hidden}
+.phtop{background:#fff;padding:12px;text-align:center;font-size:13px;border-bottom:1px solid #ddd}
+.phtop b{display:block;font-size:15px}
+.bubbles{flex:1;padding:14px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px}
+.bub{align-self:flex-end;background:#2F7CF6;color:#fff;border-radius:18px 18px 4px 18px;padding:9px 12px;max-width:85%;font-size:14px;overflow-wrap:anywhere}
+.compose{background:#fff;padding:10px;border-top:1px solid #ddd}
+.compose textarea{min-height:96px;font-size:14px}
+.count{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-top:6px}
+.count b.ok{color:var(--ex)}.count b.no{color:#C0392B}
+.lp-hero{background:linear-gradient(135deg,#2D2A6E,#2457D6);color:#fff;border-radius:14px;padding:20px}
+.lp-hero h2{font-size:clamp(24px,3vw,32px);line-height:1.12;margin:6px 0 8px}
+.lp-hero .quote{background:rgba(255,255,255,.12);border-color:#FFE58A;color:#fff;font-style:normal}
+.who{font-size:14px;opacity:.9}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:14px}
+.panel{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fff}
+.panel h3{margin:0 0 8px;font-size:16px;color:var(--ind)}
+.list{list-style:none;margin:0;padding:0}.list li{padding:6px 0;border-bottom:1px solid #F0F1F5;display:flex;gap:8px;align-items:flex-start;font-size:15px}
+.lock{flex:none;width:16px;height:16px;margin-top:3px}
+.how{counter-reset:s;list-style:none;padding:0;margin:0}
+.how li{counter-increment:s;padding:6px 0 6px 34px;position:relative}
+.how li::before{content:counter(s);position:absolute;left:0;top:5px;width:24px;height:24px;border-radius:50%;background:var(--ind);color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--mut);margin-top:10px}
+.check input{width:20px;height:20px;flex:none;margin-top:1px}
+.err{color:#C0392B;font-size:13px;min-height:18px;margin-top:6px}
+.done{display:none;text-align:center;padding:24px}
+.done.on{display:block}
+.done .big{font-size:26px;font-weight:800;color:var(--ind);margin:6px 0}
+.nav{display:flex;justify-content:space-between;margin-top:14px;gap:10px}
+.foot{margin-top:28px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.foot .panel{font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--ind)}
+
+/* ---- Vihara listing look ---- */
+.vh{display:flex;align-items:center;gap:16px;padding:12px 20px;border-bottom:1px solid var(--line);background:#fff}
+.vlogo{font-size:24px;font-weight:500;letter-spacing:.5px;color:#1F2937}.vlogo b{color:#C8102E;font-weight:500}
+.vsearch{flex:1;max-width:340px;margin:0 auto;border:1px solid #D1D5DB;border-radius:8px;padding:7px 12px;font-size:13px;color:#6B7280}
+.vlogin{font-weight:600;font-size:14px;margin-left:auto}
+.vlive{background:#1D4ED8;color:#fff;text-align:center;font-size:13px;font-weight:600;padding:8px}
+.vbody{padding:16px 20px 20px}
+.vcrumb{font-size:12px;color:#6B7280;display:flex;gap:6px;align-items:center;margin-bottom:10px}.vcrumb b{color:#111}
+.vss{margin-left:auto;display:flex;gap:14px;color:#111}
+.vgallery{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:110px 110px;gap:6px;position:relative;border-radius:12px;overflow:hidden}
+.vph{background:linear-gradient(180deg,#DDE7FA,#F3F6FD);position:relative;display:flex;align-items:flex-end;justify-content:center}
+.vph.big{grid-row:1/3}
+.vall{position:absolute;right:8px;bottom:8px;background:#fff;border:1px solid #D1D5DB;border-radius:8px;font-size:12px;padding:4px 8px;font-weight:600}
+.vphnote{position:absolute;left:8px;top:8px;background:rgba(255,255,255,.9);font-size:11px;padding:2px 8px;border-radius:10px;color:#555}
+.vgrid{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:18px;margin-top:14px;align-items:start}
+.vmain p{font-size:14px;margin:0 0 8px}
+.vchips{display:flex;gap:6px;flex-wrap:wrap}.vc{font-size:11px;border:1px solid #D1D5DB;border-radius:6px;padding:2px 8px;color:#374151}.vc.blue{background:#EFF6FF;border-color:#BFDBFE;color:#1D4ED8}
+.vtitle{font-size:26px;margin:8px 0 0;color:#111}.vsub{color:#6B7280;font-size:14px;margin-bottom:10px}
+.vstats{display:flex;gap:8px;flex-wrap:wrap}.vstats div{border:1px solid #E5E7EB;border-radius:8px;padding:6px 12px;min-width:70px}.vstats b{display:block;font-size:15px}.vstats span{font-size:11px;color:#6B7280}
+.vtabs{display:flex;gap:16px;flex-wrap:wrap;border-bottom:1px solid #E5E7EB;margin:14px 0 6px;font-size:13px}.vtabs a{color:#4B5563;text-decoration:none;padding:6px 0}.vtabs a:first-child{color:#1D4ED8;border-bottom:2px solid #1D4ED8}
+.vh3{font-size:18px;margin:18px 0 6px;color:#111;scroll-margin-top:10px}
+.vmut{color:#6B7280;font-size:13px}.vfine{font-size:11px;color:#6B7280}
+.vask{background:#EEF2FF;border:1px solid #C7D2FE;border-radius:10px;padding:10px}.vq{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.vq span{background:#fff;border:1px solid #D1D5DB;border-radius:14px;font-size:12px;padding:3px 10px}
+.vin{background:#fff;border:1px solid #D1D5DB;border-radius:8px;display:flex;justify-content:space-between;padding:7px 10px;font-size:12px;color:#9CA3AF}
+.v3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.vbox{border:1px solid #E5E7EB;border-radius:10px;padding:10px}.vbox.sel{background:#EFF6FF;border-color:#93C5FD}.vbox span{font-size:11px;color:#6B7280;display:block}.vbox b{font-size:19px}.vbox small{font-size:12px;font-weight:400}.vbox em{display:block;font-size:11px;color:#6B7280;font-style:normal}
+.vrange{border:1px solid #E5E7EB;border-radius:10px;padding:12px;margin-top:8px}.vtrack{height:8px;background:#E5E7EB;border-radius:4px;position:relative;margin:6px 0}.vtrack i{position:absolute;top:0;height:8px;background:#16A34A;border-radius:4px}.vtrack u{position:absolute;top:-4px;width:3px;height:16px;background:#1D4ED8}
+.vrl{display:flex;justify-content:space-between;font-size:12px;color:#6B7280;margin-bottom:6px}.vgreen{color:#16A34A}
+.vfeat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px}.vfeat span{display:block;font-size:11px;color:#6B7280}.vfeat b{font-size:13px}.vfeat div{border-bottom:1px solid #F0F1F5;padding-bottom:6px}
+.vagent{display:flex;gap:10px;align-items:center;border:1px solid #E5E7EB;border-radius:10px;padding:10px;margin-top:10px;font-size:13px}.vav{width:36px;height:36px;border-radius:50%;background:#E0E7FF;color:#3730A3;display:grid;place-items:center;font-weight:700;font-size:12px;flex:none}
+.vins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.vins span{border:1px solid #E5E7EB;border-radius:8px;padding:8px;font-size:12px;font-weight:600}
+.vcalc{border:1px solid #E5E7EB;border-radius:12px;padding:12px}
+.vprice{margin-bottom:10px}.vprice>span{font-size:12px;font-weight:600}.vpr{display:flex;gap:6px;margin-top:4px}.vpr button{width:40px;min-height:40px;border:1px solid #D1D5DB;background:#fff;border-radius:8px;font-size:18px;cursor:pointer}.vpr output{flex:1;border:1px solid #D1D5DB;border-radius:8px;display:grid;place-items:center;font-weight:700}
+.vc2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.vcard{border:1px solid #E5E7EB;border-radius:10px;padding:10px;font-size:12px}.vbig{font-size:22px;font-weight:800;color:#16A34A}.vbig.neg{color:#DC2626}.vbig.o{color:#C2410C}
+.vline{display:flex;justify-content:space-between;border:1px solid #F0F1F5;border-radius:6px;padding:4px 6px;margin:3px 0}.vline.h{border:0;font-size:10px;font-weight:700;color:#6B7280;padding:6px 0 0}.vline.h+.vline{margin-top:2px}.vline.t{border-color:#93C5FD;background:#EFF6FF}
+.vas{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}.vas label{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:500;margin:0;border:1px solid #F0F1F5;border-radius:6px;padding:3px 6px}.vas input{width:60px;font:14px Inter,Arial;border:1px solid #D1D5DB;border-radius:6px;padding:3px 6px;text-align:right;margin-left:auto;margin-right:4px}
+.vctx{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}.vctx div{border:1px solid #E5E7EB;border-radius:8px;padding:8px}.vctx span{display:block;font-size:10px;color:#6B7280;text-transform:uppercase}.vctx b{font-size:16px}
+.vterms{border:1px solid #93C5FD;border-radius:8px;padding:8px 12px;font-size:13px}.vterms summary{cursor:pointer;font-weight:600}.vterms ul{padding-left:18px;margin:8px 0}
+.vside{position:sticky;top:10px}
+.vbid{border:1px solid #E5E7EB;border-radius:12px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.06)}.vbidtop{background:#EFF6FF;color:#1D4ED8;font-size:11px;font-weight:600;padding:8px 12px}.vpad{padding:12px}
+.vlbl{font-size:10px;font-weight:700;color:#6B7280;letter-spacing:.3px}
+.vcd{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:4px}.vcd div{border:1px solid #E5E7EB;border-radius:6px;text-align:center;padding:4px 0}.vcd b{display:block;font-size:17px}.vcd span{font-size:9px;color:#6B7280}
+.vsb{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.vsb b{font-size:22px}.vgb{background:#DCFCE7;color:#15803D;font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px}
+.vkv{display:flex;justify-content:space-between;font-size:12px;border-bottom:1px solid #F0F1F5;padding:5px 0}
+.vview{font-size:11px;text-align:center;margin:8px 0;color:#374151}
+.vreg{width:100%;min-height:42px;border:0;border-radius:8px;background:#1D4ED8;color:#fff;font:700 14px Inter,Arial;cursor:pointer}
+.v2b{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.v2b button{min-height:36px;border:1px solid #D1D5DB;background:#fff;border-radius:8px;font:600 13px Inter,Arial}
+.modal{display:none;position:fixed;inset:0;background:rgba(17,17,40,.45);z-index:20;align-items:center;justify-content:center;padding:16px}.modal.on{display:flex}
+.mbox{background:#fff;border-radius:16px;padding:18px;width:min(480px,100%);max-height:90vh;overflow:auto}
+.mhead{display:flex;align-items:center;gap:8px}.mhead b{font-size:18px}.mx{margin-left:auto;width:40px;height:40px;border:0;background:var(--bg);border-radius:50%;font-size:22px;cursor:pointer}
+@media(max-width:1100px){.vgrid{grid-template-columns:minmax(0,1fr)}.vside{position:static}}
+@media(max-width:640px){.v3,.vfeat,.vins,.vc2{grid-template-columns:minmax(0,1fr)}.vctx{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.vgallery{grid-template-columns:1fr 1fr;grid-template-rows:140px 70px 70px}.vph.big{grid-column:1/3;grid-row:auto}.vsearch{display:none}}
+
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}.notes{position:static}.grid2,.foot{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.screen.on{animation:f .25s ease-out}@keyframes f{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
+
+/* ---- v3: infographics + motion ---- */
+.jump{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.jump a{font:600 13px Inter,Arial;color:var(--ind);background:#fff;border:1px solid var(--line);border-radius:20px;padding:6px 12px;text-decoration:none}
+.jump a:hover{border-color:var(--ind)}
+.sech{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:34px 0 4px}
+.sech h2{margin:0;font-size:clamp(20px,2.2vw,26px);color:var(--ind)}
+.sech .no{font:800 12px Inter,Arial;color:#fff;background:var(--ind);border-radius:6px;padding:3px 8px}
+.sub{color:var(--mut);margin:0 0 14px;max-width:80ch;font-size:15px}
+/* loop strip */
+.loop{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin:0 0 18px}
+.lrow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:26px;position:relative}
+.ln{position:relative;border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff;animation:glow 7.5s infinite;animation-delay:calc(var(--i)*1.5s)}
+.ln:not(:last-child)::after{content:"";position:absolute;top:50%;right:-23px;width:20px;height:3px;border-radius:2px;
+ background:repeating-linear-gradient(90deg,var(--blue) 0 5px,transparent 5px 9px);background-size:18px 3px;animation:flow 1s linear infinite}
+.ln:not(:last-child)::before{content:"";position:absolute;top:calc(50% - 4px);right:-27px;border:5.5px solid transparent;border-left:7px solid var(--blue)}
+.ln .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--prb);margin-bottom:8px}
+.ln .ic svg{width:22px;height:22px}
+.ln b{display:block;font-size:14px;line-height:1.3;color:var(--ink)}
+.ln small{display:block;font-size:12.5px;color:var(--mut);margin:3px 0 6px;line-height:1.35}
+.lback{margin-top:14px;display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--ind);font-weight:600}
+.lback .rt{flex:1;height:3px;border-radius:2px;background:repeating-linear-gradient(270deg,var(--ind) 0 6px,transparent 6px 11px);background-size:22px 3px;animation:flowl 1.2s linear infinite}
+.lback svg{width:22px;height:22px;flex:none;animation:spin 6s linear infinite}
+@keyframes glow{0%,4%{box-shadow:none;transform:none}8%,18%{box-shadow:0 0 0 3px var(--blue),0 10px 24px rgba(36,87,214,.18);transform:translateY(-3px)}24%,100%{box-shadow:none;transform:none}}
+@keyframes flow{to{background-position:18px 0}}
+@keyframes flowl{to{background-position:-22px 0}}
+@keyframes spin{to{transform:rotate(-360deg)}}
+@media(max-width:900px){.lrow{grid-template-columns:minmax(0,1fr);gap:22px}
+ .ln:not(:last-child)::after{top:auto;bottom:-19px;right:auto;left:30px;width:3px;height:16px;background:repeating-linear-gradient(180deg,var(--blue) 0 5px,transparent 5px 9px);background-size:3px 18px;animation:flowv 1s linear infinite}
+ .ln:not(:last-child)::before{top:auto;bottom:-27px;right:auto;left:26.5px;border:5.5px solid transparent;border-top:7px solid var(--blue)}}
+@keyframes flowv{to{background-position:0 18px}}
+/* progress */
+.prog{height:4px;background:var(--line);border-radius:3px;margin:-8px 0 16px;overflow:hidden}
+.prog i{display:block;height:100%;width:25%;background:linear-gradient(90deg,var(--ind),var(--blue));border-radius:3px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.screen.on.fwd{animation:inR .35s ease-out}.screen.on.back{animation:inL .35s ease-out}
+@keyframes inR{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@keyframes inL{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+/* share pulse */
+#openShare{position:relative;animation:pulse 2.4s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(36,87,214,.45)}70%{box-shadow:0 0 0 12px rgba(36,87,214,0)}100%{box-shadow:0 0 0 0 rgba(36,87,214,0)}}
+.modal.on .mbox{animation:pop .25s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+/* toast */
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);opacity:0;background:var(--ind);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;transition:all .35s;pointer-events:none;display:flex;gap:8px;align-items:center;max-width:calc(100% - 32px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+/* sms typing */
+.typing{display:inline-flex;gap:4px;padding:10px 12px;background:#E9EAF0;border-radius:16px;margin-left:auto}
+.typing i{width:7px;height:7px;border-radius:50%;background:#8A8FA3;animation:dot 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,60%,100%{transform:none;opacity:.5}30%{transform:translateY(-4px);opacity:1}}
+.bub.in{animation:pop .3s ease-out}
+/* unlock + check */
+.lock.unl{animation:unl .5s ease-out both}
+@keyframes unl{0%{transform:scale(1)}40%{transform:scale(1.35) rotate(-12deg)}100%{transform:none}}
+.ck{width:54px;height:54px;display:block;margin:0 auto 6px}
+.ck circle{stroke-dasharray:160;stroke-dashoffset:160}.ck path{stroke-dasharray:40;stroke-dashoffset:40}
+.done.on .ck circle{animation:draw .6s ease-out forwards}.done.on .ck path{animation:draw .4s .5s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.flash{animation:flash .6s}
+@keyframes flash{0%{background:#FFF4C2}100%{background:transparent}}
+/* loop math */
+.math{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px}
+@media(max-width:900px){.math{grid-template-columns:minmax(0,1fr)}}
+.eq{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap}
+.eqc{flex:1 1 110px;background:var(--bg);border-radius:12px;padding:12px;text-align:center}
+.eqc b{display:block;font-size:26px;color:var(--ind);font-variant-numeric:tabular-nums}
+.eqc span{font-size:12.5px;color:var(--mut);line-height:1.3;display:block}
+.op{align-self:center;font-weight:800;color:var(--mut);font-size:18px}
+.eqc.res{background:var(--ind)}.eqc.res b,.eqc.res span{color:#fff}
+.gauge{margin-top:30px}
+.gtrack{position:relative;height:14px;background:var(--line);border-radius:8px;overflow:visible}
+.gfill{height:100%;width:0;border-radius:8px;background:linear-gradient(90deg,#7FA3F0,var(--blue));transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+.gtgt{position:absolute;top:-6px;bottom:-6px;width:2px;background:#C2410C}
+.gtgt span{position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:11.5px;font-weight:700;color:#C2410C;white-space:nowrap}
+.gscale{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mut);margin-top:4px}
+.fun{display:flex;flex-direction:column;gap:8px}
+.fr{display:grid;grid-template-columns:120px minmax(0,1fr) 54px;gap:10px;align-items:center;font-size:13.5px}
+.fr .bt{height:22px;background:var(--bg);border-radius:6px;overflow:hidden}
+.fr .bt i{display:block;height:100%;width:0;border-radius:6px;background:var(--c,var(--blue));transition:width 1.2s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--d,0)*.18s)}
+.fr b{text-align:right;font-variant-numeric:tabular-nums}
+.mt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+@media(max-width:900px){.mt{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.mtc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+.mtc .v{font-size:24px;font-weight:800;color:var(--ind)}
+.mtc .l{font-size:13px;color:var(--ink);font-weight:600;margin:2px 0}
+.mtc .s{font-size:12.5px;color:var(--mut);line-height:1.35}
+/* diagram */
+.dg{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.dg summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:16px 18px;font:600 15px Inter,Arial;color:var(--ind)}
+.dg summary::-webkit-details-marker{display:none}
+.dg summary .chev{margin-left:auto;width:32px;height:32px;border-radius:50%;background:var(--bg);display:grid;place-items:center;transition:transform .3s}
+.dg[open] summary .chev{transform:rotate(180deg)}
+.dg summary .hint{font-weight:500;color:var(--mut);font-size:13px}
+.dgbody{border-top:1px solid var(--line);padding:14px 18px 18px}
+.dg[open] .dgbody{animation:fadeD .4s ease-out}
+@keyframes fadeD{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.dgtools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.dgtools button,.dgtools a{min-height:36px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:0 12px;font:600 13px Inter,Arial;color:var(--ind);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.dgwrap{overflow:auto;border:1px solid var(--line);border-radius:12px;max-height:80vh;background:#fff}
+.dgwrap svg{display:block;height:auto;transition:width .25s}
+.dglegend{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+@media(max-width:900px){.dglegend{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.dglegend div{border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.35;border-left:4px solid}
+/* reveal */
+.js .rv{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
+.js .rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.js .rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="banner">
+  <div><b>Concept prototype</b> for a Vihara PM take-home (Part D), by Akshaya Nakhate. Not a live Vihara page. Nothing you type is sent or stored. Marcus and Dana are fictional.</div>
+  <div class="legend" role="group" aria-label="Highlight by type"><span style="font-size:13px;opacity:.85">Highlight:</span><button class="tag t-ex lg" data-m="ex" aria-pressed="false">Exists today</button><button class="tag t-pr lg" data-m="pr" aria-pressed="false">Proposed</button><button class="tag t-si lg" data-m="si" aria-pressed="false">Simulated</button><button class="tag lg" data-m="" aria-pressed="true" style="background:#fff;color:#2D2A6E">Show all</button></div>
+</div>
+
+<div class="wrap">
+  <h1>Deal Room share: one referral, start to finish</h1>
+  <p class="lede">Investors rarely decide alone. Marcus is about to bid on a bank-owned home in New Orleans and wants a second opinion from his investment partner, Dana. Click through the four steps.</p>
+
+
+  <nav class="jump" aria-label="Sections">
+    <a href="#sec-loop">1. The loop</a><a href="#sec-proto">2. Clickable prototype</a><a href="#sec-math">3. Loop math</a><a href="#sec-diagram">4. Growth system diagram</a><a href="#sec-ai">5. Where I used AI</a>
+  </nav>
+
+  <div class="sech rv" id="sec-loop"><span class="no">1</span><h2>The loop in one picture</h2></div>
+  <p class="sub rv">One buyer brings one trusted person. That person joins, then shares their own next deal. Each referral starts the next one.</p>
+  <div class="loop rv">
+    <div class="lrow">
+      <div class="ln" style="--i:0"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#2457D6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></div><b>Marcus finds a deal</b><small>Bank-owned home on the listing page</small><span class="tag t-ex">Exists today</span></div>
+      <div class="ln" style="--i:1"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#2457D6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></div><b>He asks for a second opinion</b><small>One button under the bid card</small><span class="tag t-pr">Proposed</span></div>
+      <div class="ln" style="--i:2"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#2457D6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div><b>Dana gets the deal report</b><small>By email, or a text from Marcus's own phone</small><span class="tag t-pr">Proposed</span></div>
+      <div class="ln" style="--i:3"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#2457D6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/><path d="M18 3l1 2 2 .3-1.5 1.4.4 2.1L18 7.8 16.1 8.8l.4-2.1L15 5.3l2-.3z" fill="#FFE58A" stroke="#B8860B" stroke-width="1"/></svg></div><b>Dana joins</b><small>Both get a 48-hour first look at new listings</small><span class="tag t-pr">Proposed</span></div>
+      <div class="ln" style="--i:4"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#2457D6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l6 6"/><path d="M11 7l6 6"/><path d="M12.5 5.5l-4 4 6 6 4-4"/><path d="M10 12L3 19"/><path d="M3 21h9"/></svg></div><b>Dana registers to bid</b><small>Then shares her own next deal</small><span class="tag t-ex">Exists today</span></div>
+    </div>
+    <div class="lback"><svg viewBox="0 0 24 24" fill="none" stroke="#2D2A6E" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg><span class="rt"></span><span>Dana becomes the next Marcus. The loop restarts.</span></div>
+  </div>
+
+  <div class="sech rv" id="sec-proto"><span class="no">2</span><h2>Clickable prototype</h2></div>
+  <p class="sub rv">Four steps. Use Next, the step buttons, or your arrow keys.</p>
+  <div class="key">
+    <div class="kcol"><span class="tag t-ex">Exists today on vihara.ai</span><ul>
+      <li>Listing page (step 1 is a copy of it): auction bar, bid card, AI Ask, value, features, calculator, terms</li>
+      <li>Deal report content: market estimate, rent, property tax, comparable sales</li>
+      <li>Account sign-up and Register to bid</li>
+      <li>Text-consent wording on the form</li></ul></div>
+    <div class="kcol"><span class="tag t-pr">Proposed: what I would build</span><ul>
+      <li>"Get a second opinion" button and share pop-up</li>
+      <li>Referral email and pre-filled SMS</li>
+      <li>Shared-deal landing page with Marcus's note</li>
+      <li>48-hour first look for both people</li>
+      <li>Optional AI-call consent box</li></ul></div>
+    <div class="kcol"><span class="tag t-si">Simulated for this demo</span><ul>
+      <li>Marcus and Dana (fictional)</li>
+      <li>The short link and sender address</li>
+      <li>The "You're in" confirmation: nothing is sent or stored</li></ul></div>
+  </div>
+  <p class="fine" style="margin:-6px 0 14px">Tip: use the <b>Highlight</b> buttons at the top to light up each type on every screen.</p>
+  <nav class="steps" aria-label="Prototype steps">
+    <button class="step" data-go="0" aria-current="true">1. Marcus shares<span>On the listing page</span></button>
+    <button class="step" data-go="1">2. Dana gets the email<span>Referral email</span></button>
+    <button class="step" data-go="2">3. Or the text<span>SMS, 160 max</span></button>
+    <button class="step" data-go="3">4. Dana lands and joins<span>Landing page</span></button>
+  </nav>
+  <div class="prog" aria-hidden="true"><i id="progbar"></i></div>
+
+  <div class="stage">
+    <div>
+      <!-- SCREEN 1 -->
+      <section class="screen on" id="s0" aria-label="Step 1">
+        <div class="frame">
+          <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">vihara.ai/listing/1983-law-st-new-orleans</span><span class="tag t-ex">Copy of Vihara's page today</span></div>
+          <header class="vh"><span class="vlogo"><b>v</b>ihara</span><span class="vsearch">Search homes at auction</span><span class="vlogin">Log in</span></header>
+          <div class="vlive">Live Auction Dec 12 11AM - 3:15PM CST, 2026</div>
+          <div class="vbody">
+            <div class="vcrumb"><span>All auctions</span> &rsaquo; <span>Louisiana</span> &rsaquo; <b>New Orleans</b><span class="vss"><span>Share</span><span>Save</span></span></div>
+            <div class="vgallery k" data-k="si">
+              <div class="vph big"><svg viewBox="0 0 260 170" width="100%" height="100%" preserveAspectRatio="xMidYMax meet"><use href="#house"/></svg></div>
+              <div class="vph"><svg viewBox="0 0 120 80" width="100%" height="100%"><use href="#room1"/></svg></div>
+              <div class="vph"><svg viewBox="0 0 120 80" width="100%" height="100%"><use href="#room2"/></svg></div>
+              <div class="vph"><svg viewBox="0 0 120 80" width="100%" height="100%"><use href="#room3"/></svg></div>
+              <div class="vph"><svg viewBox="0 0 120 80" width="100%" height="100%"><use href="#room1"/></svg><span class="vall">Show all 17 photos</span></div>
+              <span class="vphnote">Drawn placeholders: listing photos are not copied</span>
+            </div>
+            <div class="vgrid">
+              <div class="vmain k" data-k="ex">
+                <div class="vchips"><span class="vc blue">Active · Dec 12</span><span class="vc">Online auction</span><span class="vc">REO Bank Owned</span><span class="vc">Single Family</span></div>
+                <h2 class="vtitle">1983 Law St</h2>
+                <div class="vsub">New Orleans, LA 70119</div>
+                <div class="vstats"><div><b>4</b><span>Beds</span></div><div><b>2</b><span>Baths</span></div><div><b>1,400</b><span>Sq ft</span></div><div><b>2,688</b><span>Lot sq ft</span></div><div><b>1995</b><span>Built</span></div></div>
+                <nav class="vtabs"><a href="#v-ov">Overview</a><a href="#v-ask">Ask</a><a href="#v-val">Value</a><a href="#v-feat">Features</a><a href="#v-mkt">Market</a><a href="#v-inv">Investment</a><a href="#v-terms">Terms</a></nav>
+
+                <h3 class="vh3" id="v-ov">About this home</h3>
+                <p>This 4-bedroom, 2-bathroom single-family home is located at 1983 Law St in New Orleans, LA. Built in 1995, it features 1400 sq ft of living space on a 2688 sq ft lot.</p>
+
+                <h3 class="vh3" id="v-ask">Ask about this property</h3>
+                <p class="vmut">Questions about this home, its value or the auction? Ask here.</p>
+                <div class="vask"><div class="vq"><span>How does this auction work?</span><span>How does the starting bid compare to the market estimate?</span><span>Is this a good rental investment?</span><span>What are the schools nearby?</span></div>
+                <div class="vin"><span>Ask anything about this property</span><b>&#10148;</b></div></div>
+                <p class="vfine">Vihara AI answers from this listing's public details and can make mistakes. Estimates aren't appraisals, and this isn't legal or financial advice.</p>
+
+                <h3 class="vh3" id="v-val">Value at a glance</h3>
+                <div class="v3"><div class="vbox sel"><span>Starting bid</span><b>$126,477</b></div><div class="vbox"><span>Market estimate</span><b>$141,608</b></div><div class="vbox"><span>Estimated rent</span><b>$1,994<small>/mo</small></b><em>18.9% gross yield at starting bid</em></div></div>
+                <div class="vrange"><div class="vtrack"><i style="left:0;width:74%"></i><u style="left:74%"></u></div><div class="vrl"><span>Starting bid <b>$126,477</b></span><span>Market estimate <b>$141,608</b></span></div>
+                <p>The starting bid is <b class="vgreen">$15,131</b> under the market estimate. Final prices are set by bidding.</p></div>
+                <p class="vfine">The market estimate and rent are estimates, not appraisals. Updated Nov 22, 2026.</p>
+
+                <h3 class="vh3" id="v-feat">Features &amp; facts</h3>
+                <div class="vfeat">
+                  <div><span>Home type</span><b>Single Family</b></div><div><span>Sale type</span><b>REO Bank Owned</b></div><div><span>Parcel number (APN)</span><b>37W212821</b></div>
+                  <div><span>Bedrooms &amp; bathrooms</span><b>4 Bedrooms · 2 Bathrooms</b></div><div><span>Interior</span><b>1 Story</b></div><div><span>Heating &amp; cooling</span><b>Central, Central Air</b></div>
+                </div>
+                <div class="vagent"><span class="vav">AR</span><div><b>Listing agent</b><br>Audubon Realty, LLC</div><span class="vfine" style="margin-left:auto">Agent name and phone shown on Vihara; omitted here</span></div>
+
+                <h3 class="vh3" id="v-mkt">Market insights</h3>
+                <p class="vmut">Comparable sales, schools, rent and price history for this area.</p>
+                <div class="vins"><span>Nearby Property Comparison</span><span>Schools &amp; Local Amenities</span><span>Rental Income Analysis</span><span>Historical Price &amp; Taxes</span><span>Neighborhood Demographics</span><span>Property Value Assessment</span></div>
+
+                <h3 class="vh3" id="v-inv">Investment calculator</h3>
+                <p class="vmut">Change the price and assumptions to see cash flow and returns.</p>
+                <div class="vcalc">
+                  <div class="vprice"><span>Purchase Price</span><div class="vpr"><button type="button" id="pm" aria-label="Lower price">&minus;</button><output id="pp">$126,477</output><button type="button" id="pl" aria-label="Raise price">+</button></div></div>
+                  <div class="vc2">
+                    <div class="vcard"><div class="vbig" id="ncf">$9,729</div><div class="vmut">Net Annual Cash Flow <b id="ncfm">+$811/mo</b></div>
+                      <div class="vline h">INCOME</div><div class="vline"><span>Gross Annual Rent</span><b>$23,928</b></div><div class="vline"><span>Vacancy Loss</span><b id="vac">-$1,196</b></div><div class="vline t"><span>Net Annual Revenue</span><b id="nrev">$22,732</b></div>
+                      <div class="vline h">EXPENSES</div><div class="vline"><span>Property Tax</span><b>-$1,387</b></div><div class="vline"><span>HOA Dues</span><b>-$0</b></div><div class="vline"><span>Property Management</span><b id="mg">-$2,273</b></div><div class="vline"><span>Maintenance Reserve</span><b id="mt">-$1,265</b></div><div class="vline t"><span>Total Expenses</span><b id="tex">-$4,925</b></div>
+                      <div class="vline h">NET CASH FLOW</div><div class="vline"><span>Net Operating Income</span><b id="noi">$17,807</b></div><div class="vline"><span>Loan Payment</span><b id="lp">-$8,078</b></div><div class="vline t"><span>Annual Net Cash Flow</span><b id="ancf">$9,729</b></div>
+                      <div class="vfine">Source: Vihara Analytics · 2026</div></div>
+                    <div class="vcard"><div class="vbig o" id="tcr">$29,089</div><div class="vmut">Total Cash Required to close this deal</div>
+                      <div class="vline h">CASH AT CLOSING</div><div class="vline"><span>Down Payment</span><b id="dp">$25,295</b></div><div class="vline"><span>Closing Costs</span><b id="cc">$3,794</b></div><div class="vline t"><span>Total Required</span><b id="tr">$29,089</b></div>
+                      <div class="vline h">ADJUST ASSUMPTIONS</div>
+                      <div class="vas"><label>Down Payment <input type="number" id="a_dp" value="20" min="0" max="100"> %</label><label>Interest Rate <input type="number" id="a_ir" value="7" step="0.25" min="0"> %</label><label>Closing Costs <input type="number" id="a_cc" value="3" min="0"> %</label><label>Vacancy Rate <input type="number" id="a_vr" value="5" min="0"> %</label><label>Mgmt Fee <input type="number" id="a_mf" value="10" min="0"> %</label><label>Maintenance <input type="number" id="a_mn" value="1" step="0.5" min="0"> %</label></div></div>
+                  </div>
+                  <div class="vctx"><div><span>Market vacancy rate</span><b>~4.2%</b></div><div><span>Price vs. market estimate</span><b id="pvm">11% below</b></div><div><span>Avg days on market</span><b>30 days</b></div><div><span>Rent-to-price ratio</span><b id="rtp">1.58%</b></div></div>
+                  <div class="vctx"><div><span>Cap rate</span><b id="cap" class="vgreen">+14.08%</b></div><div><span>Cash on cash return</span><b id="coc" class="vgreen">+33.45%</b></div><div><span>Comparable sales</span><b style="font-size:13px">Not available for this location</b></div><div><span>Annual property tax (2026)</span><b>$1,387</b></div></div>
+                  <p class="vfine">Market factors are estimates based on available data and public records. They inform but do not replace professional investment advice. Assessed value $105,071; effective tax rate 1.32%.</p>
+                </div>
+
+                <h3 class="vh3" id="v-terms">Auction terms</h3>
+                <details class="vterms"><summary>Terms and conditions (summary of Vihara's existing terms)</summary>
+                  <ul><li>Sold as-is, where-is. No physical access or inspection before purchase.</li><li>Subject to seller acceptance: a winning bid is binding only when buyer and seller sign the purchase agreement.</li><li>Until the reserve is met, Vihara may place counter bids on the seller's behalf.</li><li>Winner pays in cash or financing within 30 days of seller approval.</li><li>Earnest money deposit: 5% of total purchase price or $2,500, whichever is higher, within 2 business days of signing.</li><li>A 5% buyer's premium is added to the winning bid.</li><li>Title fees about $500 to $1,500; escrow fees about $850 to $1,375.</li><li>Special warranty deed. Owner's title insurance recommended.</li></ul>
+                  <p class="vfine">These existing terms are shown for context only. They are not part of the referral copy, which has no fees or pricing terms.</p>
+                </details>
+              </div>
+
+              <aside class="vside">
+                <div class="vbid k" data-k="ex">
+                  <div class="vbidtop">Live Auction Dec 12 11AM - 3:15PM CST, 2026</div>
+                  <div class="vpad">
+                    <div class="vlbl">AUCTION STARTS IN</div>
+                    <div class="vcd"><div><b id="cd_d">--</b><span>DAYS</span></div><div><b id="cd_h">--</b><span>HRS</span></div><div><b id="cd_m">--</b><span>MIN</span></div><div><b id="cd_s">--</b><span>SEC</span></div></div>
+                    <div class="vlbl" style="margin-top:12px">Starting bid</div>
+                    <div class="vsb"><b>$126,477</b><span class="vgb">11% below estimate</span></div>
+                    <div class="vkv"><span>Market estimate</span><b>$141,608</b></div><div class="vkv"><span>Bid increment</span><b>$1,000</b></div><div class="vkv"><span>Auction type</span><b>Online</b></div>
+                    <div class="vview">6 people are viewing this property right now</div>
+                    <button class="vreg" type="button">Register to bid</button>
+                    <div class="v2b"><button type="button">Save</button><button type="button">Share</button></div>
+                  </div>
+                </div>
+                <div class="block pr k" data-k="pr" style="margin-top:14px"><span class="tag t-pr">Proposed</span>
+                  <p style="margin:0 0 10px;font-size:14px"><b>Checking this deal with someone?</b> Share Vihara's deal report and review it together before the auction.</p>
+                  <button class="btn" id="openShare" style="width:100%">Get a second opinion: share this deal</button>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shtitle">
+          <div class="mbox k" data-k="pr">
+            <div class="mhead"><b id="shtitle">Share this deal</b><span class="tag t-pr">Proposed</span><button type="button" class="mx" id="closeShare" aria-label="Close">&times;</button></div>
+            <label>Who are you sharing with?</label>
+            <div class="seg" role="group" aria-label="Recipient type">
+              <button type="button" aria-pressed="true">Investment partner</button><button type="button" aria-pressed="false">Spouse</button><button type="button" aria-pressed="false">Trusted advisor</button>
+            </div>
+            <label for="rname">Their first name</label>
+            <input type="text" id="rname" value="Dana" autocomplete="off">
+            <label for="rnote">Add a note (shows on the page they open)</label>
+            <textarea id="rnote">Can you sanity-check this before the Dec 12 auction? The numbers look good to me.</textarea>
+            <div class="row" style="margin-top:12px;gap:10px">
+              <button class="btn" data-go="1">Send by email</button>
+              <button class="btn ghost" data-go="2">Text from my phone</button>
+            </div>
+            <p class="fine" style="margin-top:10px">Up to 5 invites per listing. Lenders, agents, title and escrow staff can view a shared deal but never receive the early-look perk. Vihara does not suggest who to invite.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 2 -->
+      <section class="screen" id="s1" aria-label="Step 2">
+        <div class="frame k" data-k="pr">
+          <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">Inbox</span><span class="tag t-pr">Proposed email</span></div>
+          <div class="pad"><div class="mail">
+            <div class="mailhead">
+              <div><b>From:</b> Marcus via Vihara &lt;deals@vihara.ai&gt; <span class="tag t-si k" data-k="si">Simulated address</span></div>
+              <div><b>To:</b> <span class="rn">Dana</span></div>
+              <div><b>Subject:</b> Marcus wants your take on a New Orleans home before the Dec 12 auction</div>
+              <div class="fine"><b>Preview:</b> He shared Vihara's deal report so you can review it together.</div>
+            </div>
+            <p>Hi <span class="rn">Dana</span>,</p>
+            <p>Marcus is looking at a bank-owned home that goes to online auction on Dec 12. He'd like your second opinion before he bids.</p>
+            <p class="quote" id="mailnote">Can you sanity-check this before the Dec 12 auction? The numbers look good to me.</p>
+            <div class="dealmini"><svg viewBox="0 0 260 170" width="96" height="63" aria-hidden="true"><use href="#house"/></svg>
+              <div><b>1983 Law St, New Orleans, LA</b><div class="fine">4 bed, 2 bath, 1,400 sq ft, bank-owned</div></div></div>
+            <p>Vihara has put the market estimate, rent estimate, property tax and a cash-flow view in one report. You can change the assumptions and see your own numbers.</p>
+            <p><button class="btn" data-go="3">See the deal</button></p>
+            <p>When you join, you and Marcus both get a 48-hour first look at new New Orleans listings that match what you want, before they go public.</p>
+            <p>Not interested? No action needed. We won't email you again unless you join.</p>
+            <p>The Vihara team</p>
+            <p class="fine">You got this email because Marcus shared a listing with you on Vihara. Vihara (RL Auction Inc.) is a technology platform, not a lender or broker. Equal Housing Opportunity. [Mailing address] | Don't want emails from shares? Unsubscribe.</p>
+          </div></div>
+        </div>
+      </section>
+
+      <!-- SCREEN 3 -->
+      <section class="screen" id="s2" aria-label="Step 3">
+        <div class="frame k" data-k="pr"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">Marcus's phone</span><span class="tag t-pr">Proposed SMS</span></div>
+        <div class="pad">
+          <div class="phone"><div class="phin">
+            <div class="phtop"><b class="rn">Dana</b>Text message</div>
+            <div class="bubbles"><div class="bub" id="bub"></div></div>
+            <div class="compose">
+              <label for="sms" style="margin-top:0">Pre-filled by Vihara, sent from Marcus's own phone (editable)</label>
+              <textarea id="sms">Can you sanity-check this New Orleans deal before the Dec 12 auction? Vihara ran the numbers. Full report: vihara.ai/d/K7Q2M</textarea>
+              <div class="count"><span><b id="cnt" class="ok">0</b> / 160 characters</span><button class="btn" data-go="3" style="min-height:38px;padding:0 14px">Open link</button></div>
+            </div>
+          </div></div>
+          <p class="fine" style="text-align:center;margin-top:12px">Vihara never texts Dana directly. She has not opted in, so the text goes person to person from Marcus's phone. The short link is <span class="tag t-si k" data-k="si">Simulated</span>.</p>
+        </div></div>
+      </section>
+
+      <!-- SCREEN 4 -->
+      <section class="screen" id="s3" aria-label="Step 4">
+        <div class="frame">
+          <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">vihara.ai/d/K7Q2M</span><span class="tag t-pr">Proposed landing page</span></div>
+          <div class="pad" id="lp">
+            <header class="vh" style="margin:-20px -20px 16px"><span class="vlogo"><b>v</b>ihara</span><span class="vsearch">Search homes at auction</span><span class="vlogin">Log in</span></header>
+            <div class="lp-hero k" data-k="pr">
+              <div class="who">Marcus shared this deal with you</div>
+              <h2>Look at this deal together before the auction.</h2>
+              <p class="quote" id="lpnote">Can you sanity-check this before the Dec 12 auction? The numbers look good to me.</p>
+            </div>
+            <div class="grid2">
+              <div class="panel k" data-k="ex">
+                <svg viewBox="0 0 260 170" width="100%" height="150" aria-hidden="true"><use href="#house"/></svg>
+                <h3 style="margin-top:8px">1983 Law St, New Orleans, LA 70119</h3>
+                <div class="chips"><span class="chip">4 bed</span><span class="chip">2 bath</span><span class="chip">1,400 sq ft</span><span class="chip">Built 1995</span><span class="chip">Bank-owned</span><span class="chip">Online auction, Dec 12</span></div>
+                <span class="tag t-ex">Listing facts exist today</span>
+              </div>
+              <div class="panel k" data-k="ex">
+                <h3>What's in the deal report</h3>
+                <ul class="list">
+                  <li><svg class="lock" viewBox="0 0 16 16"><use href="#open"/></svg>Home facts, photos and auction date</li>
+                  <li><svg class="lock" viewBox="0 0 16 16"><use href="#locked"/></svg>Market estimate and rent estimate</li>
+                  <li><svg class="lock" viewBox="0 0 16 16"><use href="#locked"/></svg>Cash-flow model you can edit</li>
+                  <li><svg class="lock" viewBox="0 0 16 16"><use href="#locked"/></svg>Property tax and comparable sales</li>
+                  <li><svg class="lock" viewBox="0 0 16 16"><use href="#locked"/></svg>Ask Vihara's AI about this home</li>
+                </ul>
+                <p class="fine">Locked items open when you join. <span class="tag t-ex">Report content exists today</span></p>
+              </div>
+            </div>
+            <div class="grid2">
+              <div class="panel k" data-k="pr">
+                <h3>What you both get <span class="tag t-pr">Proposed</span></h3>
+                <p style="margin:0">A <b>48-hour first look</b> at new New Orleans listings that match what you want, before they go public. You and Marcus each get it once you join and verify your phone.</p>
+              </div>
+              <div class="panel k" data-k="pr">
+                <h3>How it works</h3>
+                <ol class="how"><li>Join with your name, email and phone.</li><li>Verify your phone.</li><li>Open the full report and share your view with Marcus.</li></ol>
+              </div>
+            </div>
+            <div class="panel" style="margin-top:14px" id="formp">
+              <form id="form" novalidate>
+                <h3>See the full deal</h3>
+                <div class="grid2" style="margin-top:0">
+                  <div><label for="fn">First name</label><input type="text" id="fn" autocomplete="given-name"></div>
+                  <div><label for="em">Email</label><input type="email" id="em" autocomplete="email"></div>
+                </div>
+                <label for="ph">Mobile number</label><input type="tel" id="ph" autocomplete="tel" placeholder="(555) 000-0000">
+                <div class="check k" data-k="ex"><input type="checkbox" id="c1"><label for="c1" style="margin:0;font-weight:400">Yes, text me deal alerts and account messages from Vihara (RL Auction Inc.) at this number. Consent is not a condition of purchase. Msg frequency varies. Msg and data rates may apply. Reply HELP for help, STOP to opt out. <span class="tag t-ex">Wording exists today</span></label></div>
+                <div class="check k" data-k="pr"><input type="checkbox" id="c2"><label for="c2" style="margin:0;font-weight:400">Optional: Vihara may call me, including with its AI assistant, about this deal. <span class="tag t-pr">Proposed</span></label></div>
+                <div class="err" id="err" role="alert"></div>
+                <button class="btn" type="submit">See the full deal</button>
+                <p class="fine" style="margin-top:12px">You don't have to bid, and you can leave any time. Vihara does not pay anyone for referrals and does not recommend lenders, title or escrow companies. Estimates are not appraisals. Vihara (RL Auction Inc.) is a technology platform, not a lender or broker. Equal Housing Opportunity.</p>
+              </form>
+              <div class="done k" data-k="si" id="done" role="status">
+                <svg class="ck" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="24" fill="none" stroke="#1F8A4C" stroke-width="3"/><path d="M16 28l7 7 15-15" fill="none" stroke="#1F8A4C" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span class="tag t-si">Simulated confirmation</span>
+                <div class="big">You're in, <span id="dn">Dana</span>.</div>
+                <p>Marcus has been told you joined. Verify your phone to turn on your 48-hour first look.</p>
+                <p class="fine">Next in the real flow: phone code, then the full report opens.</p>
+                <button class="btn ghost" id="reset">Reset demo</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="nav"><button class="btn ghost" id="prev">Back</button><button class="btn" id="next">Next</button></div>
+    </div>
+
+    <aside class="notes" id="notes" aria-live="polite"></aside>
+  </div>
+
+
+  <div class="sech rv" id="sec-math"><span class="no">3</span><h2>Loop math: is the loop worth building?</h2></div>
+  <p class="sub rv">Planning assumptions from my growth model (Loop Math tab), not Vihara data. Experiment E3 tests them in 30 days.</p>
+  <div class="math">
+    <div class="panel rv">
+      <h3>k-factor: new registered buyers per registered buyer</h3>
+      <div class="eq" id="eq">
+        <div class="eqc"><b data-to="35" data-suf="%">0%</b><span>of registered buyers share a deal</span></div><div class="op">&times;</div>
+        <div class="eqc"><b data-to="2" data-dec="0">0</b><span>invites per sharer</span></div><div class="op">&times;</div>
+        <div class="eqc"><b data-to="35" data-suf="%">0%</b><span>of invitees sign up</span></div><div class="op">&times;</div>
+        <div class="eqc"><b data-to="40" data-suf="%">0%</b><span>of sign-ups register to bid</span></div><div class="op">=</div>
+        <div class="eqc res"><b data-to="0.098" data-dec="3">0</b><span>k-factor</span></div>
+      </div>
+      <div class="gauge">
+        <div class="gtrack"><div class="gfill" id="gfill"></div><div class="gtgt" style="left:53.33%"><span>Target 0.08</span></div></div>
+        <div class="gscale"><span>0</span><span>0.05</span><span>0.10</span><span>0.15</span></div>
+      </div>
+      <p class="fine" style="margin-top:10px">A k under 1 does not grow on its own. It lowers the cost of every paid buyer: each 100 paid registrations bring about 10 more for free.</p>
+    </div>
+    <div class="panel rv">
+      <h3>Per 1,000 registered buyers</h3>
+      <div class="fun" id="fun">
+        <div class="fr"><span>Registered</span><div class="bt"><i data-w="100" style="--d:0;--c:#2D2A6E"></i></div><b data-to="1000" data-dec="0">0</b></div>
+        <div class="fr"><span>Share a deal</span><div class="bt"><i data-w="35" style="--d:1"></i></div><b data-to="350" data-dec="0">0</b></div>
+        <div class="fr"><span>Invites sent</span><div class="bt"><i data-w="70" style="--d:2;--c:#7FA3F0"></i></div><b data-to="700" data-dec="0">0</b></div>
+        <div class="fr"><span>Invitees sign up</span><div class="bt"><i data-w="24.5" style="--d:3"></i></div><b data-to="245" data-dec="0">0</b></div>
+        <div class="fr"><span>New registered</span><div class="bt"><i data-w="9.8" style="--d:4;--c:#1F8A4C"></i></div><b data-to="98" data-dec="0">0</b></div>
+      </div>
+      <p class="fine" style="margin-top:10px">Bars are to scale against 1,000 registered buyers.</p>
+    </div>
+  </div>
+  <div class="mt">
+    <div class="mtc rv"><div class="v">0.08+</div><div class="l">k-factor target</div><div class="s">30-day success line for E3</div></div>
+    <div class="mtc rv"><div class="v">&lt; 5%</div><div class="l">Stop line</div><div class="s">Share rate after 200 users. Below it, redesign the trigger.</div></div>
+    <div class="mtc rv"><div class="v">0.5</div><div class="l">Dev days</div><div class="s">One button, one page, two templates</div></div>
+    <div class="mtc rv"><div class="v">$150</div><div class="l">Test budget</div><div class="s">From the $3,000 monthly budget</div></div>
+  </div>
+
+  <div class="sech rv" id="sec-diagram"><span class="no">4</span><h2>Vihara growth system diagram</h2></div>
+  <p class="sub rv">From Part B. Four layers: fix conversion leaks first (P0), on top of the core buyer journey, then switch on loops (P1), then scale acquisition (P2).</p>
+  <details class="dg rv" id="dg">
+    <summary><span>Show the full diagram</span><span class="hint">Click to open. Zoom and scroll inside.</span><span class="chev"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2D2A6E" stroke-width="3" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+    <div class="dgbody">
+      <div class="dgtools"><button type="button" id="zo">&minus; Zoom out</button><button type="button" id="zf">Fit width</button><button type="button" id="zi">+ Zoom in</button><a id="dgopen" href="#" target="_blank" rel="noopener">Open full size in a new tab</a></div>
+      <div class="dgwrap" id="dgwrap"><svg xmlns="http://www.w3.org/2000/svg" id="dgsvg" width="100%" role="img" aria-label="Vihara buyer growth system diagram, four layers" viewBox="0 0 1800 900" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="dg-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1F3A5F"/></marker><marker id="dg-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2F5D9B"/></marker><marker id="dg-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2E7D32"/></marker><marker id="dg-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#B8860B"/></marker></defs>
+<rect width="1800" height="900" fill="white"/>
+<text x="900.0" y="36" font-size="24" fill="#1F3A5F" text-anchor="middle" font-weight="bold">Vihara buyer growth system: every stage improves the economics of the next</text>
+<rect x="20" y="56" width="1760" height="150" rx="12" fill="#FFFBEF" stroke="#B8860B" stroke-width="1.3"/>
+<text x="36" y="78" font-size="14" fill="#B8860B" text-anchor="start" font-weight="bold">LAYER 1   P0  FIX CONVERSION LEAKS (first)</text>
+<text x="36" y="96" font-size="11" fill="#555" text-anchor="start" font-weight="normal">Observed or hypothesised leak (red) and the fix (gold), placed over the stage it repairs</text>
+<rect x="300" y="102" width="230" height="88" rx="8" fill="white" stroke="#B8860B" stroke-width="1.4"/>
+<text x="415.0" y="127.35" font-size="11" fill="#C0392B" text-anchor="middle" font-weight="normal">LEAK (observed): listing data</text>
+<text x="415.0" y="142.35" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="normal">contradicts itself</text>
+<text x="415.0" y="157.35" font-size="11" fill="#B8860B" text-anchor="middle" font-weight="bold">FIX: listing data check</text>
+<text x="415.0" y="172.35" font-size="11" fill="#B8860B" text-anchor="middle" font-weight="normal">FIX: badge vs comps, occupancy</text>
+<rect x="545" y="102" width="250" height="88" rx="8" fill="white" stroke="#B8860B" stroke-width="1.4"/>
+<text x="670.0" y="127.35" font-size="11" fill="#C0392B" text-anchor="middle" font-weight="normal">LEAK (observed, 1 test): approval</text>
+<text x="670.0" y="142.35" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="normal">pending, no time, no contact</text>
+<text x="670.0" y="157.35" font-size="11" fill="#B8860B" text-anchor="middle" font-weight="bold">FIX: approval concierge (AI helps</text>
+<text x="670.0" y="172.35" font-size="11" fill="#B8860B" text-anchor="middle" font-weight="normal">FIX: communicate; humans decide eligibility)</text>
+<rect x="810" y="102" width="250" height="88" rx="8" fill="white" stroke="#B8860B" stroke-width="1.4"/>
+<text x="935.0" y="127.35" font-size="11" fill="#C0392B" text-anchor="middle" font-weight="normal">LEAK (hypothesis): approved</text>
+<text x="935.0" y="142.35" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="normal">but never bids</text>
+<text x="935.0" y="157.35" font-size="11" fill="#B8860B" text-anchor="middle" font-weight="bold">FIX: pre-auction rep calls +</text>
+<text x="935.0" y="172.35" font-size="11" fill="#B8860B" text-anchor="middle" font-weight="normal">FIX: AI max-bid and funding prompt</text>
+<rect x="1075" y="102" width="330" height="96" rx="8" fill="white" stroke="#B8860B" stroke-width="1.4"/>
+<text x="1240.0" y="123.85" font-size="11" fill="#C0392B" text-anchor="middle" font-weight="normal">LEAK (per Vihara FAQ): funds proven only</text>
+<text x="1240.0" y="138.85" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="normal">after the win</text>
+<text x="1240.0" y="153.85" font-size="11" fill="#B8860B" text-anchor="middle" font-weight="bold">FIX: win-to-close concierge: proof of funds,</text>
+<text x="1240.0" y="168.85" font-size="11" fill="#B8860B" text-anchor="middle" font-weight="normal">FIX: deposit and closing deadlines; payment details</text>
+<text x="1240.0" y="183.85" font-size="11" fill="#B8860B" text-anchor="middle" font-weight="normal">FIX: only from title/escrow, phone-verified</text>
+<rect x="20" y="222" width="1760" height="220" rx="12" fill="#F2F7FF" stroke="#2F5D9B" stroke-width="1.3"/>
+<text x="36" y="244" font-size="14" fill="#2F5D9B" text-anchor="start" font-weight="bold">LAYER 2   CORE BUYER JOURNEY</text>
+<rect x="60" y="300" width="150" height="70" rx="10" fill="#E8EEF5" stroke="#1F3A5F" stroke-width="1.4"/>
+<text x="135.0" y="331.2" font-size="12" fill="#1A1A1A" text-anchor="middle" font-weight="normal">1. Account</text>
+<text x="135.0" y="347.2" font-size="12" fill="#1A1A1A" text-anchor="middle" font-weight="normal">created</text>
+<rect x="330" y="300" width="170" height="70" rx="10" fill="#E8EEF5" stroke="#1F3A5F" stroke-width="1.4"/>
+<text x="415.0" y="323.2" font-size="12" fill="#1A1A1A" text-anchor="middle" font-weight="normal">2. Register to bid</text>
+<text x="415.0" y="339.2" font-size="12" fill="#1A1A1A" text-anchor="middle" font-weight="normal">on a listing</text>
+<text x="415.0" y="355.2" font-size="12" fill="#1A1A1A" text-anchor="middle" font-weight="normal">(ID once, phone)</text>
+<rect x="590" y="300" width="160" height="70" rx="10" fill="#E8EEF5" stroke="#1F3A5F" stroke-width="1.4"/>
+<text x="670.0" y="331.2" font-size="12" fill="#1A1A1A" text-anchor="middle" font-weight="normal">3. Approved</text>
+<text x="670.0" y="347.2" font-size="12" fill="#1A1A1A" text-anchor="middle" font-weight="normal">for that listing</text>
+<rect x="835" y="268" width="230" height="134" rx="10" fill="#FFE699" stroke="#1F3A5F" stroke-width="2.6"/>
+<text x="950.0" y="301.35" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="bold">4. Qualified active bidder</text>
+<text x="950.0" y="316.35" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="bold">NORTH STAR: QAB per week</text>
+<text x="950.0" y="331.35" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="normal">approved + valid bid this week</text>
+<text x="950.0" y="346.35" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="normal">+ declared funding that fits</text>
+<text x="950.0" y="361.35" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="normal">(cash, or pre-approval where</text>
+<text x="950.0" y="376.35" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="normal">financing is allowed)</text>
+<rect x="1150" y="300" width="130" height="70" rx="10" fill="#E8EEF5" stroke="#1F3A5F" stroke-width="1.4"/>
+<text x="1215.0" y="339.2" font-size="12" fill="#1A1A1A" text-anchor="middle" font-weight="normal">5. Winner</text>
+<rect x="1360" y="300" width="170" height="70" rx="10" fill="#C6E0B4" stroke="#1F3A5F" stroke-width="2.6"/>
+<text x="1445.0" y="339.2" font-size="12" fill="#1A1A1A" text-anchor="middle" font-weight="bold">6. Closed buyer</text>
+<path d="M210,335.0 L328,335.0" fill="none" stroke="#2F5D9B" stroke-width="3.4" marker-end="url(#dg-b)"/>
+<path d="M500,335.0 L588,335.0" fill="none" stroke="#2F5D9B" stroke-width="3.4" marker-end="url(#dg-b)"/>
+<path d="M750,335.0 L833,335.0" fill="none" stroke="#2F5D9B" stroke-width="3.4" marker-end="url(#dg-b)"/>
+<path d="M1065,335.0 L1148,335.0" fill="none" stroke="#2F5D9B" stroke-width="3.4" marker-end="url(#dg-b)"/>
+<path d="M1280,335.0 L1358,335.0" fill="none" stroke="#2F5D9B" stroke-width="3.4" marker-end="url(#dg-b)"/>
+<rect x="620" y="395" width="130" height="30" rx="8" fill="#FFF8E1" stroke="#B8860B" stroke-width="1.4" stroke-dasharray="5,4"/>
+<text x="685.0" y="413.85" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="normal">Bid-Ready (optional)</text>
+<path d="M670,370 L676,394" fill="none" stroke="#2F5D9B" stroke-width="1.4" stroke-dasharray="3,3" marker-end="url(#dg-b)"/>
+<path d="M750,410 L833,385" fill="none" stroke="#2F5D9B" stroke-width="1.4" stroke-dasharray="3,3" marker-end="url(#dg-b)"/>
+<path d="M415.0,190 C415.0,230 415.0,250 415.0,298" fill="none" stroke="#B8860B" stroke-width="1.8" marker-end="url(#dg-o)"/>
+<path d="M670.0,190 C670.0,230 670.0,250 670.0,298" fill="none" stroke="#B8860B" stroke-width="1.8" marker-end="url(#dg-o)"/>
+<path d="M935.0,190 C935.0,230 950.0,218 950.0,266" fill="none" stroke="#B8860B" stroke-width="1.8" marker-end="url(#dg-o)"/>
+<path d="M1240.0,198 C1240.0,238 1445.0,250 1445.0,298" fill="none" stroke="#B8860B" stroke-width="1.8" marker-end="url(#dg-o)"/>
+<rect x="1560" y="236" width="205" height="190" rx="8" fill="white" stroke="#9AA9BC"/>
+<text x="1572" y="256" font-size="12" fill="#1A1A1A" text-anchor="start" font-weight="bold">Legend</text>
+<line x1="1572" y1="276" x2="1608" y2="276" stroke="#2F5D9B" stroke-width="3.4"/>
+<text x="1616" y="280" font-size="11" fill="#1A1A1A" text-anchor="start" font-weight="normal">Buyer journey</text>
+<line x1="1572" y1="298" x2="1608" y2="298" stroke="#B8860B" stroke-width="1.8"/>
+<text x="1616" y="302" font-size="11" fill="#1A1A1A" text-anchor="start" font-weight="normal">P0 fix on a stage</text>
+<line x1="1572" y1="320" x2="1608" y2="320" stroke="#2E7D32" stroke-width="2.2"/>
+<text x="1616" y="324" font-size="11" fill="#1A1A1A" text-anchor="start" font-weight="normal">Loop (to validate)</text>
+<line x1="1572" y1="342" x2="1608" y2="342" stroke="#1F3A5F" stroke-width="1.5"/>
+<text x="1616" y="346" font-size="11" fill="#1A1A1A" text-anchor="start" font-weight="normal">Acquisition channel</text>
+<line x1="1572" y1="364" x2="1608" y2="364" stroke="#2F5D9B" stroke-width="1.4" stroke-dasharray="3,3"/>
+<text x="1616" y="368" font-size="11" fill="#1A1A1A" text-anchor="start" font-weight="normal">Optional path</text>
+<text x="1572" y="400" font-size="10" fill="#555" text-anchor="start" font-weight="normal">Leak tags: observed, per FAQ,</text>
+<text x="1572" y="414" font-size="10" fill="#555" text-anchor="start" font-weight="normal">or hypothesis (not yet proven)</text>
+<rect x="20" y="458" width="1760" height="175" rx="12" fill="#F3FAF1" stroke="#2E7D32" stroke-width="1.3"/>
+<text x="36" y="480" font-size="14" fill="#2E7D32" text-anchor="start" font-weight="bold">LAYER 3   P1  COMPOUNDING LOOPS (mechanisms to validate, each with a measure)</text>
+<rect x="560" y="520" width="240" height="76" rx="10" fill="#DFF0D8" stroke="#2E7D32" stroke-width="1.4"/>
+<text x="680.0" y="546.85" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="bold">1. Deal Room share</text>
+<text x="680.0" y="561.85" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="normal">partner, spouse, trusted advisor</text>
+<text x="680.0" y="576.85" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="normal">Measure: invited to registered</text>
+<rect x="830" y="520" width="230" height="76" rx="10" fill="#DFF0D8" stroke="#2E7D32" stroke-width="1.4"/>
+<text x="945.0" y="546.85" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="bold">2. Lost-bidder reactivation</text>
+<text x="945.0" y="561.85" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="normal">AI-matched similar homes</text>
+<text x="945.0" y="576.85" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="normal">Measure: reactivated to bid</text>
+<rect x="1075" y="520" width="200" height="76" rx="10" fill="#DFF0D8" stroke="#2E7D32" stroke-width="1.4"/>
+<text x="1175.0" y="546.85" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="bold">3. Results + winner stories</text>
+<text x="1175.0" y="561.85" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="normal">content, ads, AI-citable facts</text>
+<text x="1175.0" y="576.85" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="normal">Measure: content-assisted regs</text>
+<rect x="1295" y="520" width="180" height="76" rx="10" fill="#DFF0D8" stroke="#2E7D32" stroke-width="1.4"/>
+<text x="1385.0" y="546.85" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="bold">4. Repeat buyer</text>
+<text x="1385.0" y="561.85" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="normal">cap lifted after a close</text>
+<text x="1385.0" y="576.85" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="normal">Measure: 2nd auction rate</text>
+<rect x="1495" y="520" width="270" height="76" rx="10" fill="#DFF0D8" stroke="#2E7D32" stroke-width="1.4"/>
+<text x="1630.0" y="546.85" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="bold">5. Supply effect</text>
+<text x="1630.0" y="561.85" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="normal">funded closes = proof for banks</text>
+<text x="1630.0" y="576.85" font-size="11" fill="#1A1A1A" text-anchor="middle" font-weight="normal">Measure: added listings per seller</text>
+<path d="M890.0,402 C890.0,470 740.0,470 740.0,518" fill="none" stroke="#2E7D32" stroke-width="2.2" marker-end="url(#dg-g)"/>
+<text x="700" y="486" font-size="11" fill="#2E7D32" text-anchor="start" font-weight="normal">shares before auction</text>
+<path d="M560,558 C330,558 190,470 190,372" fill="none" stroke="#2E7D32" stroke-width="2.2" marker-end="url(#dg-g)"/>
+<text x="250" y="610" font-size="11" fill="#2E7D32" text-anchor="start" font-weight="normal">invitee joins (k about 0.1)</text>
+<path d="M1215.0,370 C1215.0,450 1005.0,470 1005.0,518" fill="none" stroke="#2E7D32" stroke-width="2.2" marker-end="url(#dg-g)"/>
+<text x="1221.0" y="455" font-size="11" fill="#2E7D32" text-anchor="start" font-weight="normal">did not win</text>
+<path d="M905.0,518 L905.0,404" fill="none" stroke="#2E7D32" stroke-width="2.2" marker-end="url(#dg-g)"/>
+<text x="910.0" y="500" font-size="11" fill="#2E7D32" text-anchor="start" font-weight="normal">bids again</text>
+<path d="M1385.0,370 C1385.0,450 1175.0,470 1175.0,518" fill="none" stroke="#2E7D32" stroke-width="2.2" marker-end="url(#dg-g)"/>
+<path d="M1445.0,370 L1385.0,518" fill="none" stroke="#2E7D32" stroke-width="2.2" marker-end="url(#dg-g)"/>
+<path d="M1335.0,518 C1335.0,470 1060,470 1060,404" fill="none" stroke="#2E7D32" stroke-width="2.0" marker-end="url(#dg-g)"/>
+<text x="1150" y="480" font-size="11" fill="#2E7D32" text-anchor="start" font-weight="normal">repeat bid</text>
+<path d="M1505.0,370 C1505.0,450 1630.0,470 1630.0,518" fill="none" stroke="#2E7D32" stroke-width="2.2" marker-end="url(#dg-g)"/>
+<rect x="20" y="650" width="1760" height="175" rx="12" fill="#F7F9FC" stroke="#1F3A5F" stroke-width="1.3"/>
+<text x="36" y="672" font-size="14" fill="#1F3A5F" text-anchor="start" font-weight="bold">LAYER 4   P2  SCALE ACQUISITION</text>
+<text x="380" y="672" font-size="11" fill="#555" text-anchor="start" font-weight="normal">Controlled tests start on day 1 only to bring traffic for P0 validation. Budget and channel expansion happen after the day-14 review.</text>
+<rect x="40" y="735" width="190" height="56" rx="10" fill="#E8EEF5" stroke="#1F3A5F" stroke-width="1.4"/>
+<text x="135.0" y="759.2" font-size="12" fill="#1A1A1A" text-anchor="middle" font-weight="normal">Likely cash-buyer</text>
+<text x="135.0" y="775.2" font-size="12" fill="#1A1A1A" text-anchor="middle" font-weight="normal">outreach</text>
+<rect x="250" y="735" width="190" height="56" rx="10" fill="#E8EEF5" stroke="#1F3A5F" stroke-width="1.4"/>
+<text x="345.0" y="759.2" font-size="12" fill="#1A1A1A" text-anchor="middle" font-weight="normal">REIA meetups +</text>
+<text x="345.0" y="775.2" font-size="12" fill="#1A1A1A" text-anchor="middle" font-weight="normal">investor groups</text>
+<rect x="460" y="735" width="190" height="56" rx="10" fill="#E8EEF5" stroke="#1F3A5F" stroke-width="1.4"/>
+<text x="555.0" y="759.2" font-size="12" fill="#1A1A1A" text-anchor="middle" font-weight="normal">Investor-friendly</text>
+<text x="555.0" y="775.2" font-size="12" fill="#1A1A1A" text-anchor="middle" font-weight="normal">agents</text>
+<rect x="900" y="735" width="190" height="56" rx="10" fill="#E8EEF5" stroke="#1F3A5F" stroke-width="1.4"/>
+<text x="995.0" y="759.2" font-size="12" fill="#1A1A1A" text-anchor="middle" font-weight="normal">City pages + AI</text>
+<text x="995.0" y="775.2" font-size="12" fill="#1A1A1A" text-anchor="middle" font-weight="normal">answer-ready listings</text>
+<rect x="1400" y="735" width="190" height="56" rx="10" fill="#E8EEF5" stroke="#1F3A5F" stroke-width="1.4"/>
+<text x="1495.0" y="759.2" font-size="12" fill="#1A1A1A" text-anchor="middle" font-weight="normal">Listing ads +</text>
+<text x="1495.0" y="775.2" font-size="12" fill="#1A1A1A" text-anchor="middle" font-weight="normal">retargeting (Meta)</text>
+<path d="M1495,735 L1495,712 L110,712" fill="none" stroke="#1F3A5F" stroke-width="2.2"/>
+<line x1="135" y1="735" x2="135" y2="712" stroke="#1F3A5F" stroke-width="2.2"/>
+<line x1="345" y1="735" x2="345" y2="712" stroke="#1F3A5F" stroke-width="2.2"/>
+<line x1="995" y1="735" x2="995" y2="712" stroke="#1F3A5F" stroke-width="2.2"/>
+<path d="M110,712 L110,372" fill="none" stroke="#1F3A5F" stroke-width="2.6" marker-end="url(#dg-a)"/>
+<text x="118" y="610" font-size="11" fill="#1F3A5F" text-anchor="start" font-weight="bold">new buyers</text>
+<path d="M525,735 L525,680 C525,560 440,470 440,372" fill="none" stroke="#1F3A5F" stroke-width="2.0" marker-end="url(#dg-a)"/>
+<text x="531" y="700" font-size="11" fill="#1F3A5F" text-anchor="start" font-weight="normal">agents register clients</text>
+<path d="M1175.0,596 C1175.0,660 1055,680 1055,718" fill="none" stroke="#2E7D32" stroke-width="2.0" marker-end="url(#dg-g)"/>
+<text x="1183.0" y="650" font-size="11" fill="#2E7D32" text-anchor="start" font-weight="normal">results feed content</text>
+<path d="M1630.0,596 C1630.0,660 1555,680 1555,718" fill="none" stroke="#2E7D32" stroke-width="2.0" marker-end="url(#dg-g)"/>
+<text x="1638.0" y="650" font-size="11" fill="#2E7D32" text-anchor="start" font-weight="normal">more listings to market</text>
+<text x="900.0" y="860" font-size="14" fill="#333" text-anchor="middle" font-weight="bold">Order: P0 fix the leaks  &gt;  P1 switch on the loops  &gt;  P2 scale acquisition after the day-14 review.</text>
+<text x="900.0" y="882" font-size="12" fill="#555" text-anchor="middle" font-weight="normal">Observed = seen in my own test.  Per FAQ = Vihara's public FAQ.  Hypothesis = to validate with week-one data.</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo3MjAwZjRkNi00M2YyLTQyNjQtOTNkMy05ODQyM2ZkMDU4YjUAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaJRlAGP1eb/GbUe294pNvIMAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpiODQ3YzBlZC00MGIzLTQxODEtYjAyNS03MWZhYmQyYTU1OWFscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNovxHig4p6oj4ywFhFJocoMgAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggFN741duVw7qxFz0EViNn1pAnYFdbaavvgQHVzjQEiMKkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaAiGCR0rcbCOy9whgS+2BB8AAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIPNX7C0Q9EjY+0dKoYmYxsQSHOrFMlNmD3yBgoMEDDArZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GUdxZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjcyMDBmNGQ2LTQzZjItNDI2NC05M2QzLTk4NDIzZmQwNThiNS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjJlZDI5MTM1LTgzOGMtNGUyNy04ODBjLWUyNGEwNmQwMTgwOHJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCAU3vjV25XDurEXPQRWI2fWkCdgV1tpq++BAdXONASIwqJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggKgSbzz3N6QYImUxKAmtmLHZu4zU/1RC8qjAfcWweINGiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFgg64LR+CxdtanF3l4FsR8JijeLrgqGG2U1/BKR6eVut8l0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQH8CStwEB5zx8PaE/PVkKeLiyWK3MceRitIxQS2mtBCDL9tpPuZOF9+QUsLZxndswOOuFY77n+uxvQG7cxW/gac=</c2pa:manifest></metadata></svg></div>
+      <div class="dglegend">
+        <div style="background:#FFFBEF;border-color:#B8860B"><b>Layer 1, P0</b><br>Fix conversion leaks first</div>
+        <div style="background:#EEF4FB;border-color:#1F3A5F"><b>Layer 2</b><br>Core buyer journey, north star QAB</div>
+        <div style="background:#EEF7EE;border-color:#2E7D32"><b>Layer 3, P1</b><br>Compounding loops</div>
+        <div style="background:#F1F4FA;border-color:#2F5D9B"><b>Layer 4, P2</b><br>Scale acquisition after day-14 review</div>
+      </div>
+    </div>
+  </details>
+
+  <div class="foot" id="sec-ai" style="margin-top:34px">
+    <div class="panel">
+      <h3>What we measure (from Part C, experiment E3)</h3>
+      <table><tr><th>Measure</th><th>30-day target</th></tr>
+      <tr><td>Share rate (registered users who share)</td><td>About 35% planned. Under 5% after 200 users: redesign the trigger</td></tr>
+      <tr><td>Invite to sign-up</td><td>About 35%</td></tr>
+      <tr><td>k-factor (new registered per registered)</td><td>0.08 or more</td></tr>
+      <tr><td>Proof it works</td><td>Invitees bid at a rate close to other leads</td></tr></table>
+    </div>
+    <div class="panel">
+      <h3>Where I used AI</h3>
+      <ul style="margin:0;padding-left:18px">
+        <li>Claude (Anthropic) helped draft and tighten the email, SMS and landing copy, and built this HTML prototype from my spec.</li>
+        <li>I chose the loop, audience, perk and guardrails, wrote the spec, checked the SMS length and checked every line against the brief: no fees or pricing terms.</li>
+        <li>Listing facts are from Vihara's public listing page (26 Nov 2026). The house is an original drawing, not a listing photo.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="house">
+      <rect x="0" y="150" width="260" height="20" fill="#C9D6F4"/>
+      <rect x="62" y="70" width="136" height="82" rx="3" fill="#FFFFFF" stroke="#2D2A6E" stroke-width="2.5"/>
+      <path d="M50 74 L130 22 L210 74 Z" fill="#2D2A6E"/>
+      <rect x="160" y="34" width="14" height="26" fill="#2D2A6E"/>
+      <rect x="114" y="104" width="32" height="48" rx="2" fill="#2457D6"/>
+      <circle cx="140" cy="130" r="2" fill="#FFE58A"/>
+      <rect x="76" y="90" width="26" height="22" rx="2" fill="#FFE58A" stroke="#2D2A6E" stroke-width="2"/>
+      <rect x="158" y="90" width="26" height="22" rx="2" fill="#FFE58A" stroke="#2D2A6E" stroke-width="2"/>
+      <rect x="62" y="146" width="136" height="6" fill="#2D2A6E"/>
+      <circle cx="30" cy="128" r="18" fill="#7DBE8C"/><rect x="28" y="140" width="4" height="12" fill="#5C4033"/>
+      <circle cx="232" cy="124" r="22" fill="#6FB27F"/><rect x="230" y="140" width="4" height="12" fill="#5C4033"/>
+    </g>
+    <g id="room1"><rect width="120" height="80" fill="#EEF2FB"/><rect x="0" y="58" width="120" height="22" fill="#D9C9B0"/><rect x="14" y="14" width="30" height="26" fill="#fff" stroke="#9AA9BC"/><rect x="62" y="40" width="44" height="20" rx="3" fill="#7A8DB8"/><rect x="62" y="34" width="44" height="8" rx="3" fill="#9AABD0"/></g>
+    <g id="room2"><rect width="120" height="80" fill="#F2F4F8"/><rect x="0" y="56" width="120" height="24" fill="#CFC6B8"/><rect x="10" y="30" width="60" height="28" fill="#fff" stroke="#9AA9BC"/><rect x="10" y="26" width="60" height="5" fill="#2D2A6E"/><rect x="80" y="12" width="28" height="44" fill="#DDE3EE" stroke="#9AA9BC"/><circle cx="40" cy="18" r="5" fill="#FFE58A"/></g>
+    <g id="room3"><rect width="120" height="80" fill="#E8F2EA"/><rect x="0" y="60" width="120" height="20" fill="#9CC9A5"/><rect x="20" y="28" width="80" height="34" fill="#fff" stroke="#2D2A6E"/><path d="M14 30 L60 8 L106 30Z" fill="#2D2A6E"/><rect x="54" y="42" width="12" height="20" fill="#2457D6"/></g>
+    <g id="locked"><rect x="3" y="7" width="10" height="8" rx="1.5" fill="#2D2A6E"/><path d="M5 7 V5 a3 3 0 0 1 6 0 V7" fill="none" stroke="#2D2A6E" stroke-width="1.6"/></g>
+    <g id="open"><rect x="3" y="7" width="10" height="8" rx="1.5" fill="#1F8A4C"/><path d="M5 7 V5 a3 3 0 0 1 6 0" fill="none" stroke="#1F8A4C" stroke-width="1.6"/></g>
+  </defs>
+</svg>
+
+<script>
+{
+const notes = [
+  {t:"Step 1: the trigger", b:["<span class='tag t-ex'>Exists today</span> Everything on the listing page is a copy of Vihara's real page for 1983 Law St (26 Nov 2026), including the working calculator and live countdown. Photos are drawn placeholders.","<span class='tag t-pr'>Proposed</span> One new button under the bid card: <b>Get a second opinion</b>. It upgrades today's plain Share button into a referral.","Recipient types are only investment partner, spouse or trusted advisor. The product never suggests lenders, agents or title companies.","Click <b>Get a second opinion</b>, edit the name or note, then send by email or text."]},
+  {t:"Step 2: the referral email", b:["Sent once, because Marcus asked. No marketing list.","Named sender and Marcus's own note: people trust a person, not a brand.","No fees, prices or discounts. The reason to click is the deal report and the shared first look.","Footer covers sender identity, mailing address and unsubscribe (CAN-SPAM)."]},
+  {t:"Step 3: the SMS", b:["Under 160 characters. Edit the text to watch the live counter.","Sent person to person from Marcus's phone, so Vihara never texts someone who has not opted in.","No prices, fees or offers in the text."]},
+  {t:"Step 4: landing and join", b:["Lands on the shared home, not the homepage, so the context from Marcus is kept.","Facts are open; numbers open after joining. That is the reason to sign up, without showing prices in the copy.","Perk: 48-hour first look for both, never cash and never tied to a bid, win or closing.","Text consent reuses Vihara's own wording. AI-call consent is a separate, optional box.","Submit to see the confirmation state. Nothing is sent."]}
+];
+const screens=[...document.querySelectorAll('.screen')], steps=[...document.querySelectorAll('.step')];
+const notesEl=document.getElementById('notes');
+let cur=0;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function go(i){
+  const prev=cur;
+  cur=Math.max(0,Math.min(3,i));
+  screens.forEach((s,k)=>{s.classList.remove('fwd','back');s.classList.toggle('on',k===cur)});
+  void screens[cur].offsetWidth; screens[cur].classList.add(cur>=prev?'fwd':'back');
+  document.getElementById('progbar').style.width=((cur+1)*25)+'%';
+  if(cur===2)typeSms();
+  steps.forEach((s,k)=>s.setAttribute('aria-current',k===cur?'true':'false'));
+  const n=notes[cur];
+  notesEl.innerHTML='<h3>'+n.t+'</h3><ul>'+n.b.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+  document.getElementById('prev').disabled=cur===0;
+  document.getElementById('next').textContent=cur===3?'Start again':'Next';
+  try{history.replaceState(null,'','#step-'+(cur+1))}catch(e){}
+}
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();go(+b.dataset.go);document.querySelector('.steps').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})}));
+document.getElementById('prev').onclick=()=>go(cur-1);
+document.getElementById('next').onclick=()=>go(cur===3?0:cur+1);
+document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+
+const T=Date.UTC(2026,11,12,17,0,0);
+function tick(){let d=Math.max(0,T-Date.now());const D=Math.floor(d/864e5);d-=D*864e5;const H=Math.floor(d/36e5);d-=H*36e5;const M=Math.floor(d/6e4);d-=M*6e4;const S=Math.floor(d/1e3);
+ const p=x=>String(x).padStart(2,'0');document.getElementById('cd_d').textContent=p(D);document.getElementById('cd_h').textContent=p(H);document.getElementById('cd_m').textContent=p(M);document.getElementById('cd_s').textContent=p(S)}
+tick();setInterval(tick,1000);
+let price=126477;const EST=141608,RENT=1994,TAX=1387;
+const $=id=>document.getElementById(id);
+const usd=v=>(v<0?'-':'')+'$'+Math.round(Math.abs(v)).toLocaleString('en-US');
+function calc(){
+ const g=id=>Math.max(0,parseFloat($(id).value)||0)/100;
+ const dp=g('a_dp'),ir=g('a_ir'),cc=g('a_cc'),vr=g('a_vr'),mf=g('a_mf'),mn=g('a_mn');
+ const rent=RENT*12,vac=rent*vr,nrev=rent-vac,mg=nrev*mf,mt=price*mn,tex=TAX+mg+mt,noi=nrev-tex;
+ const loan=price*(1-dp),r=ir/12,pmt=r>0?loan*r/(1-Math.pow(1+r,-360)):loan/360,lp=pmt*12,ancf=noi-lp;
+ const dpv=price*dp,ccv=price*cc,tcr=dpv+ccv;
+ $('pp').textContent=usd(price);$('vac').textContent=usd(-vac);$('nrev').textContent=usd(nrev);$('mg').textContent=usd(-mg);$('mt').textContent=usd(-mt);$('tex').textContent=usd(-tex);
+ $('noi').textContent=usd(noi);$('lp').textContent=usd(-lp);$('ancf').textContent=usd(ancf);$('ncf').textContent=usd(ancf);$('ncf').className='vbig'+(ancf<0?' neg':'');
+ $('ncfm').textContent=(ancf<0?'-':'+')+usd(Math.abs(ancf/12))+'/mo';$('dp').textContent=usd(dpv);$('cc').textContent=usd(ccv);$('tr').textContent=usd(tcr);$('tcr').textContent=usd(tcr);
+ const pv=(EST-price)/EST;$('pvm').textContent=Math.round(Math.abs(pv)*100)+'% '+(pv>=0?'below':'above');
+ $('rtp').textContent=(RENT/price*100).toFixed(2)+'%';$('cap').textContent=(noi>=0?'+':'')+(noi/price*100).toFixed(2)+'%';$('coc').textContent=tcr>0?((ancf>=0?'+':'')+(ancf/tcr*100).toFixed(2)+'%'):'n/a';
+}
+$('pm').onclick=()=>{price=Math.max(1000,price-1000);calc()};$('pl').onclick=()=>{price+=1000;calc()};
+['a_dp','a_ir','a_cc','a_vr','a_mf','a_mn'].forEach(id=>$(id).addEventListener('input',calc));calc();
+const modal=$('sheet');
+$('openShare').onclick=()=>{modal.classList.add('on');$('rname').focus()};
+$('closeShare').onclick=()=>modal.classList.remove('on');
+modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('on')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')modal.classList.remove('on')});
+modal.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>modal.classList.remove('on')));
+document.querySelectorAll('.vtabs a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const t=document.querySelector(a.getAttribute('href'));if(t)t.scrollIntoView({behavior:'smooth',block:'start'});document.querySelectorAll('.vtabs a').forEach(x=>{x.style.color='';x.style.borderBottom=''});a.style.color='#1D4ED8';a.style.borderBottom='2px solid #1D4ED8'}));
+
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false')));
+const rname=document.getElementById('rname'), rnote=document.getElementById('rnote');
+function sync(){
+  const n=(rname.value||'Dana').trim()||'Dana';
+  document.querySelectorAll('.rn').forEach(x=>x.textContent=n);
+  const t=rnote.value.trim();
+  ['mailnote','lpnote'].forEach(id=>{const el=document.getElementById(id);el.textContent=t;el.style.display=t?'':'none'});
+}
+rname.oninput=sync; rnote.oninput=sync; sync();
+const sms=document.getElementById('sms'), cnt=document.getElementById('cnt'), bub=document.getElementById('bub');
+function count(){const l=sms.value.length;cnt.textContent=l;cnt.className=l<=160?'ok':'no';bub.textContent=sms.value}
+sms.oninput=count; count();
+const form=document.getElementById('form'), err=document.getElementById('err');
+form.addEventListener('submit',e=>{
+  e.preventDefault();
+  const fn=document.getElementById('fn').value.trim(), em=document.getElementById('em').value.trim(), ph=document.getElementById('ph').value.replace(/\D/g,'');
+  if(!fn||!/^\S+@\S+\.\S+$/.test(em)||ph.length<10){err.textContent='Add your first name, a valid email and a 10-digit mobile number.';return}
+  err.textContent='';
+  document.getElementById('dn').textContent=fn;
+  form.style.display='none';document.getElementById('done').classList.add('on');
+});
+document.getElementById('reset').onclick=()=>{form.reset();form.style.display='';document.getElementById('done').classList.remove('on')};
+document.querySelectorAll('.lg').forEach(b=>b.addEventListener('click',()=>{
+  const m=b.dataset.m;
+  if(m)document.body.dataset.m=m;else delete document.body.dataset.m;
+  document.querySelectorAll('.lg').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
+}));
+function toast(t){const el=document.getElementById('toast');el.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFE58A" stroke-width="3" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg>'+t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2600)}
+modal.querySelector('[data-go="1"]').addEventListener('click',()=>toast('Email sent to '+((rname.value||'Dana').trim()||'Dana')+' (simulated)'));
+modal.querySelector('[data-go="2"]').addEventListener('click',()=>toast('Opening a text on Marcus\'s phone (simulated)'));
+let smsT;
+function typeSms(){
+  const box=bub.parentNode; clearTimeout(smsT);
+  box.querySelectorAll('.typing').forEach(x=>x.remove());
+  if(RM){bub.style.display='';return}
+  bub.style.display='none'; bub.classList.remove('in');
+  const t=document.createElement('div');t.className='typing';t.innerHTML='<i></i><i></i><i></i>';box.appendChild(t);
+  smsT=setTimeout(()=>{t.remove();bub.style.display='';void bub.offsetWidth;bub.classList.add('in')},1100);
+}
+form.addEventListener('submit',()=>{if(form.style.display!=='none')return;
+  document.querySelectorAll('#lp .list use').forEach((u,i)=>setTimeout(()=>{u.setAttribute('href','#open');u.parentNode.classList.add('unl')},250+i*180));
+});
+document.getElementById('reset').addEventListener('click',()=>{document.querySelectorAll('#lp .list use').forEach((u,i)=>{if(i>0)u.setAttribute('href','#locked');u.parentNode.classList.remove('unl')})});
+// calculator flash
+['a_dp','a_ir','a_cc','a_vr','a_mf','a_mn','pm','pl'].forEach(id=>{const el=$(id);el.addEventListener(id.length===2?'click':'input',()=>{['ncf','cap','coc'].forEach(x=>{const e=$(x);if(!e)return;e.classList.remove('flash');void e.offsetWidth;e.classList.add('flash')})})});
+// count-up + bars + reveal
+function countUp(el){const to=+el.dataset.to,dec=el.dataset.dec!==undefined?+el.dataset.dec:0,suf=el.dataset.suf||'';
+  const fmt=v=>(dec?v.toFixed(dec):Math.round(v).toLocaleString('en-US'))+suf;
+  if(RM){el.textContent=fmt(to);return}
+  const t0=performance.now(),D=1200;(function f(t){const p=Math.min(1,(t-t0)/D),e=1-Math.pow(1-p,3);el.textContent=fmt(to*e);if(p<1)requestAnimationFrame(f)})(t0)}
+function fire(el){
+  if(el.querySelector('#eq')){el.querySelectorAll('[data-to]').forEach(countUp);setTimeout(()=>{document.getElementById('gfill').style.width=(0.098/0.15*100)+'%'},150)}
+  if(el.querySelector('#fun')){el.querySelectorAll('[data-to]').forEach(countUp);el.querySelectorAll('[data-w]').forEach(i=>i.style.width=i.dataset.w+'%')}
+}
+const rvs=[...document.querySelectorAll('.rv')];
+if('IntersectionObserver' in window){
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');fire(e.target);io.unobserve(e.target)}}),{threshold:.15});
+  rvs.forEach(x=>io.observe(x));
+}else{rvs.forEach(x=>{x.classList.add('in');fire(x)})}
+// diagram zoom + open
+const dsvg=document.getElementById('dgsvg');let z=100;
+function setZ(v){z=Math.max(60,Math.min(300,v));dsvg.style.width=z+'%'}
+document.getElementById('zi').onclick=()=>setZ(z+25);document.getElementById('zo').onclick=()=>setZ(z-25);document.getElementById('zf').onclick=()=>setZ(100);
+document.getElementById('dgopen').addEventListener('click',e=>{e.preventDefault();
+  const s=new XMLSerializer().serializeToString(dsvg).replace('width="100%"','width="1800" height="900"').replace(/style="[^"]*"/,'');
+  const w=window.open(URL.createObjectURL(new Blob(['<!DOCTYPE html><title>Vihara growth system diagram</title><body style="margin:0;background:#fff">'+s+'</body>'],{type:'text/html'})),'_blank');
+});
+if(location.hash==='#sec-diagram')document.getElementById('dg').open=true;
+const h=(location.hash.match(/step-(\d)/)||[])[1]; go(h?+h-1:0);
+}
+</script>
+</body>
+</html>
